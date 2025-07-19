@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package job;
+
+service JobService {
+  rpc SubmitJob (SubmitJobRequest) returns (SubmitJobResponse);
+  rpc GetJobStatus (JobIdRequest) returns (JobStatusResponse);
+  rpc CancelJob (JobIdRequest) returns (CancelJobResponse);
+  rpc GetStats (Empty) returns (StatsResponse);
+}
+
+message SubmitJobRequest {
+  string type = 1; // "type1" or "type2"
+  int32 duration = 2; // For simulation
+  int32 priority = 3;
+  int32 delay = 4; // Delay in milliseconds
+  int32 attempts = 5;
+  BackoffStrategy backoff = 6;
+}
+
+message BackoffStrategy {
+  string type = 1; // "fixed" or "exponential"
+  int32 delay = 2;
+}
+
+message SubmitJobResponse {
+  string id = 1;
+  string status = 2;
+  string message = 3;
+}
+
+message CancelJobResponse {
+  string id = 1;
+  string status = 2;
+}
+
+message JobIdRequest {
+  string id = 1;
+}
+
+message JobStatusResponse {
+  string id = 1;
+  string state = 2;
+  int32 progress = 3;
+  string result = 4;
+  string failedReason = 5;
+}
+
+message Empty {}
+
+message StatsResponse {
+  int32 waiting = 1;
+  int32 active = 2;
+  int32 completed = 3;
+  int32 failed = 4;
+  int32 delayed = 5;
+}
